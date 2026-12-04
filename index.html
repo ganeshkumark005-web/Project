@@ -3,120 +3,221 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Sign Language Glove</title>
+<title>Smart Sign Language Glove — Live Dashboard</title>
 <style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #131a2b;
+    --card-border: #1f2a44;
+    --accent: #00e0b8;
+    --accent2: #4d9fff;
+    --text: #e8edf5;
+    --muted: #7b8aa3;
+    --danger: #ff5c7a;
+    --warn: #ffb547;
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #0f0f1a;
-    color: #eaeaea;
+    font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #14203a 0%, var(--bg) 55%);
+    color: var(--text);
     min-height: 100vh;
-    padding: 30px 20px;
+    padding: 24px 16px 60px;
   }
-  h1 {
-    text-align: center;
-    font-size: 24px;
-    color: #00d9ff;
-    margin-bottom: 25px;
-    letter-spacing: 1px;
+
+  /* ===== HEADER ===== */
+  header {
+    max-width: 1150px;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
   }
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .conn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--danger);
+    transition: all 0.3s;
+  }
+  .dot.online {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* ===== GRID ===== */
   .grid {
+    max-width: 1150px;
+    margin: 0 auto;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    max-width: 1100px;
-    margin: 0 auto;
+    gap: 18px;
   }
   .card {
-    background: #1a1a2e;
-    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
     padding: 22px;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-    border: 1px solid #26264a;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   }
   .card h2 {
-    font-size: 14px;
-    color: #888;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 12px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 600;
   }
+  .full { grid-column: 1 / -1; }
+
+  /* ===== WORD DISPLAY ===== */
   #currentWord {
-    font-size: 56px;
+    font-size: 54px;
     font-weight: 800;
-    color: #00ffae;
     text-align: center;
     min-height: 70px;
     line-height: 1.1;
+    color: var(--accent);
+    word-break: break-word;
+    transition: transform 0.15s;
   }
-  #sentence {
-    font-size: 26px;
-    color: #ffffff;
-    text-align: center;
-    line-height: 1.5;
-    min-height: 80px;
-    word-wrap: break-word;
-  }
-  #sentence .word { display: inline-block; margin: 0 4px; color: #00d9ff; }
-  .stats {
+  #currentWord.pulse { transform: scale(1.06); }
+
+  .metrics {
     display: flex;
     justify-content: space-around;
-    text-align: center;
-    margin-top: 12px;
-  }
-  .stat .label { font-size: 11px; color: #777; }
-  .stat .value { font-size: 18px; color: #ffb800; font-weight: 700; }
-  .full-row { grid-column: 1 / -1; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  td { padding: 6px 4px; border-bottom: 1px solid #26264a; }
-  td:first-child { color: #888; }
-  td:last-child { color: #eaeaea; text-align: right; font-weight: 600; }
-  #statusBar {
-    text-align: center;
     margin-top: 18px;
-    font-size: 13px;
-    color: #888;
+    padding-top: 16px;
+    border-top: 1px solid var(--card-border);
   }
-  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-  .online { background: #00ffae; box-shadow: 0 0 8px #00ffae; }
-  .offline { background: #ff4d4d; }
-  #clearBtn {
-    display: block;
-    margin: 15px auto 0;
-    background: #ff4d4d;
-    color: #fff;
-    border: none;
-    padding: 10px 22px;
+  .metric { text-align: center; }
+  .metric .label {
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .metric .value {
+    font-size: 22px; font-weight: 700; color: var(--warn);
+    margin-top: 4px;
+  }
+
+  /* ===== SENTENCE ===== */
+  #sentence {
+    font-size: 22px;
+    line-height: 1.6;
+    min-height: 90px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: flex-start;
+    color: var(--text);
+  }
+  #sentence .word {
+    background: rgba(77,159,255,0.12);
+    border: 1px solid rgba(77,159,255,0.3);
+    color: var(--accent2);
+    padding: 2px 10px;
     border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
+    font-weight: 600;
   }
-  #clearBtn:hover { background: #ff2a2a; }
-  @media (max-width: 700px) {
+  #sentence .placeholder { color: var(--muted); font-style: italic; font-size: 16px; }
+
+  .btn-row {
+    display: flex; gap: 10px; margin-top: 16px;
+  }
+  button {
+    flex: 1;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-clear { background: rgba(255,92,122,0.15); color: var(--danger); border: 1px solid rgba(255,92,122,0.4); }
+  .btn-clear:hover { background: rgba(255,92,122,0.28); }
+  .btn-speak { background: rgba(0,224,184,0.15); color: var(--accent); border: 1px solid rgba(0,224,184,0.4); }
+  .btn-speak:hover { background: rgba(0,224,184,0.28); }
+
+  /* ===== SENSOR TABLE ===== */
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+  }
+  .sensor-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .sensor-box .name {
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .sensor-box .val {
+    font-size: 20px; font-weight: 700; color: var(--text);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sensor-box .val.bad { color: var(--danger); }
+  .sensor-box .val.ok { color: var(--accent); }
+
+  /* Flex bar */
+  .bar-wrap { margin-top: 8px; height: 6px; background: #1c2540; border-radius: 999px; overflow: hidden; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.25s; border-radius: 999px; }
+
+  @media (max-width: 720px) {
     .grid { grid-template-columns: 1fr; }
-    #currentWord { font-size: 42px; }
-    #sentence { font-size: 20px; }
+    #currentWord { font-size: 40px; }
+    #sentence { font-size: 18px; }
   }
 </style>
 </head>
 <body>
 
-<h1>SMART SIGN LANGUAGE GLOVE</h1>
+<header>
+  <h1>🤟 Smart Sign Language Glove</h1>
+  <div class="conn">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">Connecting…</span>
+  </div>
+</header>
 
 <div class="grid">
 
   <!-- Current Word -->
   <div class="card">
-    <h2>Current Word</h2>
+    <h2>Detected Word</h2>
     <div id="currentWord">—</div>
-    <div class="stats">
-      <div class="stat">
+    <div class="metrics">
+      <div class="metric">
         <div class="label">Words</div>
         <div class="value" id="wordCount">0</div>
       </div>
-      <div class="stat">
-        <div class="label">Time</div>
-        <div class="value" id="clock">--:--</div>
+      <div class="metric">
+        <div class="label">Last Update</div>
+        <div class="value" id="clock">--:--:--</div>
       </div>
     </div>
   </div>
@@ -124,39 +225,84 @@
   <!-- Sentence -->
   <div class="card">
     <h2>Full Sentence</h2>
-    <div id="sentence">Start signing…</div>
-    <button id="clearBtn">Clear Sentence</button>
+    <div id="sentence"><span class="placeholder">Start signing to build a sentence…</span></div>
+    <div class="btn-row">
+      <button class="btn-speak" id="speakBtn">🔊 Speak</button>
+      <button class="btn-clear" id="clearBtn">🗑 Clear</button>
+    </div>
   </div>
 
   <!-- Raw Sensors -->
-  <div class="card full-row">
-    <h2>Raw Sensor Data</h2>
-    <table>
-      <tr><td>Flex 1</td><td id="f1">—</td></tr>
-      <tr><td>Flex 2</td><td id="f2">—</td></tr>
-      <tr><td>Flex 3</td><td id="f3">—</td></tr>
-      <tr><td>Flex 4</td><td id="f4">—</td></tr>
-      <tr><td>MPU Status</td><td id="mpu">—</td></tr>
-      <tr><td>Accel X / Y / Z</td><td id="acc">—</td></tr>
-      <tr><td>Gyro X / Y / Z</td><td id="gyro">—</td></tr>
-      <tr><td>Temperature</td><td id="temp">—</td></tr>
-    </table>
+  <div class="card full">
+    <h2>Live Sensor Readings</h2>
+    <div class="sensor-grid">
+      <div class="sensor-box">
+        <div class="name">Flex 1</div>
+        <div class="val" id="f1">—</div>
+        <div class="bar-wrap"><div class="bar" id="bar1"></div></div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Flex 2</div>
+        <div class="val" id="f2">—</div>
+        <div class="bar-wrap"><div class="bar" id="bar2"></div></div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Flex 3</div>
+        <div class="val" id="f3">—</div>
+        <div class="bar-wrap"><div class="bar" id="bar3"></div></div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Flex 4</div>
+        <div class="val" id="f4">—</div>
+        <div class="bar-wrap"><div class="bar" id="bar4"></div></div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">MPU Status</div>
+        <div class="val" id="mpu">—</div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Accel X</div>
+        <div class="val" id="ax">—</div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Accel Y</div>
+        <div class="val" id="ay">—</div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Accel Z</div>
+        <div class="val" id="az">—</div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Gyro X</div>
+        <div class="val" id="gx">—</div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Gyro Y</div>
+        <div class="val" id="gy">—</div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Gyro Z</div>
+        <div class="val" id="gz">—</div>
+      </div>
+      <div class="sensor-box">
+        <div class="name">Temperature</div>
+        <div class="val" id="temp">—</div>
+      </div>
+    </div>
   </div>
 
-</div>
-
-<div id="statusBar">
-  <span class="dot offline" id="statusDot"></span>
-  <span id="statusText">Connecting to Firebase…</span>
 </div>
 
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
-// ================= FIREBASE CONFIG =================
+/* ============================================================
+   FIREBASE CONFIG  — replace apiKey with your Web API Key
+   (Firebase Console → Project Settings → General → Web API Key)
+============================================================ */
 const firebaseConfig = {
-  apiKey: "YOUR_WEB_API_KEY",  // <-- replace with your Web API Key
+  apiKey: "YOUR_WEB_API_KEY",
   databaseURL: "https://project-52fe8-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "project-52fe8"
 };
@@ -164,92 +310,167 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-const statusDot  = document.getElementById('statusDot');
-const statusText = document.getElementById('statusText');
+/* ============ ELEMENT HELPERS ============ */
+const $ = id => document.getElementById(id);
+const statusDot  = $('statusDot');
+const statusText = $('statusText');
 
-// Helper: update text safely
-function setText(id, value) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = value;
+function setText(id, val) {
+  const el = $(id);
+  if (el) el.textContent = val;
 }
 
-// ---- Listen to WORD node ----
+/* Convert flex ADC (0-4095) to percentage for the bar */
+function flexPercent(v) {
+  const n = Number(v);
+  if (isNaN(n)) return 0;
+  return Math.max(0, Math.min(100, Math.round((n / 4095) * 100)));
+}
+
+/* ============================================================
+   LISTEN: /sensorData/word  → current word + full sentence
+============================================================ */
+let lastWordShown = '';
 db.ref('sensorData/word').on('value', (snap) => {
   const data = snap.val();
+
   if (!data) {
     setText('currentWord', '—');
-    setText('sentence', 'Start signing…');
+    setText('sentence', '');
+    $('sentence').innerHTML = '<span class="placeholder">Start signing to build a sentence…</span>';
+    setText('wordCount', 0);
     return;
   }
 
-  const word     = data.word || '—';
-  const sentence = data.sentence || '';
-
+  /* --- Current word --- */
+  const word = (data.word || '').trim();
   setText('currentWord', word === '' ? '—' : word);
 
-  // Render sentence with word highlighting
-  const sentenceEl = document.getElementById('sentence');
+  /* Animate when word changes */
+  if (word && word !== lastWordShown) {
+    const el = $('currentWord');
+    el.classList.add('pulse');
+    setTimeout(() => el.classList.remove('pulse'), 150);
+    lastWordShown = word;
+  }
+
+  /* --- Sentence --- */
+  const sentence = (data.sentence || '').trim();
+  const sentenceEl = $('sentence');
   sentenceEl.innerHTML = '';
-  if (sentence.trim() === '') {
-    sentenceEl.textContent = 'Start signing…';
+
+  if (sentence === '') {
+    sentenceEl.innerHTML = '<span class="placeholder">Start signing to build a sentence…</span>';
+    setText('wordCount', 0);
   } else {
-    sentence.split(' ').forEach(w => {
+    const words = sentence.split(/\s+/).filter(w => w.length > 0);
+    words.forEach(w => {
       const span = document.createElement('span');
       span.className = 'word';
       span.textContent = w;
       sentenceEl.appendChild(span);
     });
+    setText('wordCount', words.length);
   }
-
-  // Word count
-  const count = sentence.trim() === '' ? 0 : sentence.trim().split(/\s+/).length;
-  setText('wordCount', count);
 }, (err) => {
-  statusText.textContent = 'Word sync error: ' + err.message;
+  statusText.textContent = 'Word sync error';
+  console.error('word listener error:', err);
 });
 
-// ---- Listen to LATEST sensor node ----
+/* ============================================================
+   LISTEN: /sensorData/latest → all raw sensor readings
+============================================================ */
 db.ref('sensorData/latest').on('value', (snap) => {
   const d = snap.val();
-  if (!d) return;
 
-  setText('f1', d.flex1 ?? '—');
-  setText('f2', d.flex2 ?? '—');
-  setText('f3', d.flex3 ?? '—');
-  setText('f4', d.flex4 ?? '—');
-  setText('mpu', d.mpuOK ? 'OK ✅' : 'FAIL ❌');
-
-  if (d.ax !== undefined) {
-    setText('acc', `${d.ax.toFixed(2)} / ${d.ay.toFixed(2)} / ${d.az.toFixed(2)}`);
-    setText('gyro', `${d.gx.toFixed(2)} / ${d.gy.toFixed(2)} / ${d.gz.toFixed(2)}`);
-    setText('temp', `${d.temp.toFixed(1)} °C`);
-  } else {
-    setText('acc', '—');
-    setText('gyro', '—');
-    setText('temp', '—');
+  if (!d) {
+    setText('statusText', 'Waiting for glove data…');
+    return;
   }
 
-  // Online indicator
-  statusDot.className = 'dot online';
-  statusText.textContent = 'Live • Last update: ' + new Date().toLocaleTimeString();
-  setText('clock', new Date().toLocaleTimeString());
+  /* --- Flex sensors --- */
+  const flexIds = ['f1', 'f2', 'f3', 'f4'];
+  const barIds  = ['bar1', 'bar2', 'bar3', 'bar4'];
+  const flexKeys = ['flex1', 'flex2', 'flex3', 'flex4'];
+
+  flexKeys.forEach((key, i) => {
+    const raw = d[key];
+    if (raw !== undefined && raw !== null) {
+      setText(flexIds[i], raw);
+      $(barIds[i]).style.width = flexPercent(raw) + '%';
+    } else {
+      setText(flexIds[i], '—');
+      $(barIds[i]).style.width = '0%';
+    }
+  });
+
+  /* --- MPU status --- */
+  const mpuVal = d.mpuOK === true ? 'OK ✅' : 'FAIL ❌';
+  const mpuEl = $('mpu');
+  mpuEl.textContent = mpuVal;
+  mpuEl.className = 'val ' + (d.mpuOK ? 'ok' : 'bad');
+
+  /* --- Accel / Gyro / Temp --- */
+  const num = (v, dec = 2) => (v !== undefined && v !== null && !isNaN(v))
+      ? Number(v).toFixed(dec) : '—';
+
+  setText('ax', num(d.ax));
+  setText('ay', num(d.ay));
+  setText('az', num(d.az));
+  setText('gx', num(d.gx));
+  setText('gy', num(d.gy));
+  setText('gz', num(d.gz));
+  setText('temp', d.temp !== undefined ? Number(d.temp).toFixed(1) + ' °C' : '—');
+
+  /* --- Timestamp / online --- */
+  const now = new Date();
+  setText('clock', now.toLocaleTimeString());
+  statusDot.classList.add('online');
+  statusText.textContent = 'Live';
+}, (err) => {
+  statusText.textContent = 'Sensor sync error';
+  console.error('sensor listener error:', err);
 });
 
-// ---- Clear sentence button ----
-document.getElementById('clearBtn').addEventListener('click', () => {
+/* ============================================================
+   BUTTONS
+============================================================ */
+$('clearBtn').addEventListener('click', () => {
   db.ref('sensorData/word').set({ word: '', sentence: '' })
-    .then(() => console.log('Sentence cleared'))
-    .catch((e) => alert('Clear failed: ' + e.message));
+    .then(() => {
+      lastWordShown = '';
+      statusText.textContent = 'Sentence cleared';
+      setTimeout(() => { statusText.textContent = 'Live'; }, 1500);
+    })
+    .catch(e => alert('Clear failed: ' + e.message));
 });
 
-// ---- Connection state ----
+$('speakBtn').addEventListener('click', () => {
+  const sentence = $('sentence').textContent.trim();
+  if (!sentence || sentence.startsWith('Start signing')) {
+    alert('No sentence to speak yet.');
+    return;
+  }
+  if ('speechSynthesis' in window) {
+    const utter = new SpeechSynthesisUtterance(sentence);
+    utter.rate = 0.95;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  } else {
+    alert('Speech not supported in this browser.');
+  }
+});
+
+/* ============================================================
+   FIREBASE CONNECTION STATE
+============================================================ */
 db.ref('.info/connected').on('value', (snap) => {
   if (snap.val() === true) {
-    statusDot.className = 'dot online';
-    statusText.textContent = 'Connected to Firebase ✅';
+    statusDot.classList.add('online');
+    statusText.textContent = 'Connected';
   } else {
-    statusDot.className = 'dot offline';
-    statusText.textContent = 'Disconnected from Firebase';
+    statusDot.classList.remove('online');
+    statusText.textContent = 'Disconnected';
   }
 });
 </script>
